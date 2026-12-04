@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "openmind-agent-discovery-index-v1",
+  "status": "DISCOVERY_POINTER_ONLY",
+  "source_of_truth": "CATALOG/agents.json",
+  "runtime_registry": "library/agent_systems/registry.js",
+  "component_discovery": "CATALOG/index.json",
+  "implementation_root": "library/agent_systems/",
+  "bot_registry": "agents/bots/registry.json",
+  "agent_count": 6,
+  "agents": [
+    {
+      "key": "game-content-qa",
+      "manifest_id": "game-content-qa-agent",
+      "component_manifest": "library/agent_systems/game_content_qa_agent/component.json",
+      "entrypoint": "library/agent_systems/game_content_qa_agent/index.js",
+      "status": "LOCAL_ONLY_DETERMINISTIC_QA"
+    },
+    {
+      "key": "local-knowledge",
+      "manifest_id": "local-knowledge-agent",
+      "component_manifest": "library/agent_systems/local_knowledge_agent/component.json",
+      "entrypoint": "library/agent_systems/local_knowledge_agent/index.js",
+      "status": "LOCAL_ONLY_DETERMINISTIC_RETRIEVAL"
+    },
+    {
+      "key": "native-bot-capabilities",
+      "manifest_id": "native-bot-capability-agent",
+      "component_manifest": "library/agent_systems/native_bot_capability_agent/component.json",
+      "entrypoint": "library/agent_systems/native_bot_capability_agent/index.js",
+      "status": "LOCAL_ONLY_DETERMINISTIC_CAPABILITIES"
+    },
+    {
+      "key": "needs-driven-utility",
+      "manifest_id": "needs-driven-utility-agent",
+      "component_manifest": "library/agent_systems/needs_driven_utility_agent/component.json",
+      "entrypoint": "library/agent_systems/needs_driven_utility_agent/index.js",
+      "status": "LOCAL_ONLY_NEEDS_REVIEW"
+    },
+    {
+      "key": "network-policy",
+      "manifest_id": "network-policy-agent",
+      "component_manifest": "library/agent_systems/network_policy_agent/component.json",
+      "entrypoint": "library/agent_systems/network_policy_agent/index.js",
+      "status": "NEEDS_ADAPTATION"
+    },
+    {
+      "key": "prompt-linter",
+      "manifest_id": "prompt-linter-agent",
+      "component_manifest": "library/prompt_engineering/prompt_linter/agent/component.json",
+      "entrypoint": "library/prompt_engineering/prompt_linter/agent/index.js",
+      "status": "LOCAL_ONLY_PROVIDER_INDEPENDENT"
+    }
+  ],
+  "migration_policy": "Do not move component implementation directories until all imports, manifest paths, tests and host integrations are updated in one compatibility-reviewed change."
+}
