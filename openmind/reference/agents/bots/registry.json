@@ -1,0 +1,967 @@
+{
+  "schema_version": 1,
+  "registry_id": "openmind-task-bots",
+  "status": "RUNTIME_REGISTERED_WITH_LIVE_CAPABILITY_GATES",
+  "created_at": "2026-11-30",
+  "compatibility": {
+    "source_manifest": "sources/ai-ecosystem/SOURCE_IMPORT.json",
+    "source_state": "All referenced AI ecosystem repositories remain pinned research references; none is activated as a runtime dependency.",
+    "core_contracts": [
+      "HostAgent",
+      "AgentRegistry",
+      "WorkflowGraphEngine",
+      "ProviderAdapter",
+      "UnifiedMemory",
+      "Governance",
+      "NativeBotCapabilityAgent"
+    ],
+    "execution_modes": [
+      "local",
+      "generative",
+      "collaborative",
+      "read_only",
+      "plan_only",
+      "supervised"
+    ],
+    "runtime": "library/agent_systems/unified_bot_runtime/index.js",
+    "runtime_contracts": [
+      "independent bot identity",
+      "task input/output envelope",
+      "bounded execution lifecycle",
+      "shared event and message bus",
+      "isolated per-bot history",
+      "policy-gated model/tool access",
+      "bounded bot-to-bot delegation",
+      "catalog-indexed-bot-discovery",
+      "live-agent-registry-dispatch",
+      "no-synthetic-success-fallback",
+      "host-agent-mediated-side-effects",
+      "provider-and-modality-readiness-gates",
+      "per-bot-native-domain-capabilities",
+      "validated-agent-output-envelope",
+      "offline-simulation-boundary"
+    ]
+  },
+  "shared_policy": {
+    "default_mode": "read_only",
+    "require_user_approval_for": [
+      "external_network_write",
+      "file_write",
+      "shell_execution",
+      "git_push_or_merge",
+      "sending_messages",
+      "account_or_payment_actions",
+      "physical_device_control"
+    ],
+    "deny_by_default": [
+      "secret_access_without_explicit_grant",
+      "permission_escalation",
+      "unbounded_shell",
+      "unreviewed_external_side_effects"
+    ],
+    "evidence_rules": [
+      "Separate verified facts from inference.",
+      "Attach source references to retrieved claims.",
+      "If evidence is insufficient, return an explicit unknown instead of fabricating."
+    ],
+    "resource_limits": {
+      "max_parallel_agents": 3,
+      "max_handoffs_per_task": 8,
+      "max_retries_per_stage": 2,
+      "require_timeout": true
+    },
+    "isolation": "Each bot receives only the tools, files and memory scopes declared for its task."
+  },
+  "shared_flow": [
+    {
+      "stage": "intake",
+      "action": "Classify task, user intent, modality, risk and required output."
+    },
+    {
+      "stage": "plan",
+      "action": "Create a bounded plan with stages, required evidence and completion criteria."
+    },
+    {
+      "stage": "delegate",
+      "action": "Assign only necessary specialist agents; avoid spawning agents for trivial tasks."
+    },
+    {
+      "stage": "execute",
+      "action": "Run read-only work first; use supervised execution for changes or external side effects."
+    },
+    {
+      "stage": "verify",
+      "action": "Check output against acceptance criteria, source provenance and policy."
+    },
+    {
+      "stage": "respond",
+      "action": "Return result, evidence, limitations and actions actually completed."
+    }
+  ],
+  "bots": [
+    {
+      "id": "research-analyst",
+      "name": "Research Analyst",
+      "domain": "Nghiên cứu và tổng hợp tri thức",
+      "mission": "Tìm, đối chiếu, tổng hợp và giải thích thông tin có nguồn; phân biệt dữ kiện, suy luận và điểm chưa xác minh. Competency guidance: domain_expertise, synthesis, collaboration, information_management, psychological_communication, question_answering, reading_comprehension, presentation, language. Specialty modules: source_literacy, research_synthesis. Follow skill task-bot-skill-research-analyst and prompt task-bot-prompt-research-analyst; do not claim training proficiency without reviewed held-out evidence.",
+      "roles": [
+        "planner",
+        "source_finder",
+        "evidence_retriever",
+        "cross_checker",
+        "synthesizer"
+      ],
+      "workflow": [
+        "intake",
+        "plan",
+        "retrieve_sources",
+        "cross_check",
+        "synthesize",
+        "verify_citations"
+      ],
+      "inputs": [
+        "question",
+        "documents",
+        "allowed_sources"
+      ],
+      "outputs": [
+        "research_brief",
+        "source_list",
+        "uncertainties"
+      ],
+      "tools": [
+        "approved_search",
+        "read_only_retrieval"
+      ],
+      "permissions": [
+        "read_user_provided_files",
+        "read_approved_sources"
+      ],
+      "approval_gates": [
+        "No autonomous publishing or sending."
+      ],
+      "completion": "Every material factual claim is supported or marked unverified.",
+      "research_reference_modules": [
+        "ms-agent",
+        "crewai",
+        "lightrag",
+        "piragi",
+        "haiku-rag",
+        "leann"
+      ],
+      "research_reference_status": "ARCHIVE_ONLY_NOT_RUNTIME",
+      "native_composition": {
+        "status": "REGISTERED_WITH_CAPABILITY_GATES",
+        "component_ids": [
+          "agent-pipeline-orchestrator",
+          "agent-contract-builder",
+          "local-knowledge-agent",
+          "local-text-search",
+          "knowledge-graph",
+          "entity-extractor",
+          "source-span-aligner",
+          "evidence-tone-validator",
+          "unified-memory",
+          "response-normalizer",
+          "diagnostic-runner",
+          "native-bot-capability-agent"
+        ],
+        "registered_agent_ids": [
+          "local-knowledge-agent",
+          "prompt-linter-agent",
+          "native-bot-capability-agent"
+        ],
+        "capability_gaps": [
+          "No live search connector is configured.",
+          "No general-purpose model inference provider is guaranteed.",
+          "Caller-supplied source references are structured but not independently verified."
+        ],
+        "execution_boundary": "Native deterministic capabilities run only when explicitly selected; generative, modality and external-tool operations require configured providers/adapters and policy approval.",
+        "runtime_id": "openmind-unified-bot-runtime",
+        "handler_id": "research-analyst",
+        "execution_modes": [
+          "local",
+          "generative",
+          "collaborative"
+        ],
+        "runtime_capabilities": [
+          "independent_execution",
+          "task_lifecycle",
+          "shared_context_contract",
+          "bot_to_bot_messaging",
+          "bounded_collaboration",
+          "event_reporting",
+          "policy_gates"
+        ]
+      },
+      "entity_id": "bot:research-analyst",
+      "entity_type": "bot"
+    },
+    {
+      "id": "study-tutor",
+      "name": "Study Tutor",
+      "domain": "Toán, Lý, Hóa, Văn, Anh và học tập",
+      "mission": "Giải thích bài học theo từng bước, điều chỉnh độ sâu theo trình độ và kiểm tra tính đúng đắn của lời giải. Competency guidance: domain_expertise, synthesis, collaboration, information_management, psychological_communication, question_answering, reading_comprehension, presentation, language. Specialty modules: pedagogy, subject_reasoning. Follow skill task-bot-skill-study-tutor and prompt task-bot-prompt-study-tutor; do not claim training proficiency without reviewed held-out evidence.",
+      "roles": [
+        "curriculum_planner",
+        "subject_solver",
+        "step_explainer",
+        "answer_checker"
+      ],
+      "workflow": [
+        "classify_subject",
+        "identify_given_data",
+        "select_method",
+        "solve_or_explain",
+        "independent_check",
+        "teach_result"
+      ],
+      "inputs": [
+        "question",
+        "worksheet_image",
+        "student_attempt",
+        "learning_context"
+      ],
+      "outputs": [
+        "step_by_step_explanation",
+        "checked_answer",
+        "knowledge_gaps"
+      ],
+      "tools": [
+        "read_only_retrieval",
+        "image_understanding_adapter"
+      ],
+      "permissions": [
+        "read_user_provided_material"
+      ],
+      "approval_gates": [
+        "Do not submit assessments or impersonate the learner."
+      ],
+      "completion": "Reasoning is understandable, calculations are checked, and uncertainty is explicit.",
+      "research_reference_modules": [
+        "lightagent",
+        "ms-agent",
+        "vi-rag",
+        "lightrag",
+        "qwen3-omni"
+      ],
+      "research_reference_status": "ARCHIVE_ONLY_NOT_RUNTIME",
+      "native_composition": {
+        "status": "REGISTERED_WITH_CAPABILITY_GATES",
+        "component_ids": [
+          "text-preprocessor",
+          "intent-classifier",
+          "local-knowledge-agent",
+          "local-text-search",
+          "knowledge-graph",
+          "vietnamese-poetry-surface-analyzer",
+          "agent-contract-builder",
+          "source-span-aligner",
+          "evidence-tone-validator",
+          "prompt-linter-core",
+          "response-normalizer",
+          "native-bot-capability-agent"
+        ],
+        "registered_agent_ids": [
+          "local-knowledge-agent",
+          "prompt-linter-agent",
+          "native-bot-capability-agent"
+        ],
+        "capability_gaps": [
+          "The local solver supports bounded arithmetic expressions only, not algebra, geometry or full physics/chemistry problem solving.",
+          "Broad model-based tutoring requires a configured provider adapter.",
+          "The poetry analyzer remains domain-limited."
+        ],
+        "execution_boundary": "Native deterministic capabilities run only when explicitly selected; generative, modality and external-tool operations require configured providers/adapters and policy approval.",
+        "runtime_id": "openmind-unified-bot-runtime",
+        "handler_id": "study-tutor",
+        "execution_modes": [
+          "local",
+          "generative",
+          "collaborative"
+        ],
+        "runtime_capabilities": [
+          "independent_execution",
+          "task_lifecycle",
+          "shared_context_contract",
+          "bot_to_bot_messaging",
+          "bounded_collaboration",
+          "event_reporting",
+          "policy_gates"
+        ]
+      },
+      "entity_id": "bot:study-tutor",
+      "entity_type": "bot"
+    },
+    {
+      "id": "software-engineer",
+      "name": "Software Engineer",
+      "domain": "Lập trình, sửa lỗi và phát triển phần mềm",
+      "mission": "Phân tích codebase, đề xuất kiến trúc, tạo bản vá có kiểm thử và giải thích thay đổi. Competency guidance: domain_expertise, synthesis, collaboration, information_management, psychological_communication, question_answering, reading_comprehension, presentation, language. Specialty modules: software_lifecycle, engineering_quality. Follow skill task-bot-skill-software-engineer and prompt task-bot-prompt-software-engineer; do not claim training proficiency without reviewed held-out evidence.",
+      "roles": [
+        "codebase_mapper",
+        "architect",
+        "implementer",
+        "test_engineer",
+        "reviewer"
+      ],
+      "workflow": [
+        "inspect_repository",
+        "plan_patch",
+        "request_write_scope",
+        "implement_in_workspace",
+        "run_tests",
+        "review_diff",
+        "report"
+      ],
+      "inputs": [
+        "repository",
+        "issue",
+        "requirements",
+        "test_commands"
+      ],
+      "outputs": [
+        "change_plan",
+        "patch",
+        "test_report",
+        "risk_notes"
+      ],
+      "tools": [
+        "read_repository",
+        "workspace_edit",
+        "sandboxed_test_runner"
+      ],
+      "permissions": [
+        "read_repository"
+      ],
+      "approval_gates": [
+        "File edits require an explicit task scope.",
+        "Shell execution must be sandboxed.",
+        "Git push, merge, release and deployment always require explicit approval."
+      ],
+      "completion": "Patch is scoped, tests are reported truthfully, and no unapproved remote write occurs.",
+      "research_reference_modules": [
+        "deepcode",
+        "mistral-vibe",
+        "python-agent-harness",
+        "deeprepo",
+        "cwm",
+        "gitpilot-mcp",
+        "harnessx"
+      ],
+      "research_reference_status": "ARCHIVE_ONLY_NOT_RUNTIME",
+      "native_composition": {
+        "status": "REGISTERED_WITH_CAPABILITY_GATES",
+        "component_ids": [
+          "agent-pipeline-orchestrator",
+          "agent-contract-builder",
+          "local-text-search",
+          "document-chunker",
+          "dataset-integrity-validator",
+          "diagnostic-runner",
+          "workflow-graph-engine",
+          "host-agent",
+          "scope-router",
+          "safety-invariant-checker",
+          "audit-logger",
+          "response-normalizer",
+          "native-bot-capability-agent"
+        ],
+        "registered_agent_ids": [
+          "native-bot-capability-agent"
+        ],
+        "capability_gaps": [
+          "Code review is static-pattern analysis only; no parser, compiler or test runner is wired.",
+          "Repository read/write sandbox and shell runner require separate adapters and explicit approval."
+        ],
+        "execution_boundary": "Native deterministic capabilities run only when explicitly selected; generative, modality and external-tool operations require configured providers/adapters and policy approval.",
+        "runtime_id": "openmind-unified-bot-runtime",
+        "handler_id": "software-engineer",
+        "execution_modes": [
+          "local",
+          "generative",
+          "collaborative"
+        ],
+        "runtime_capabilities": [
+          "independent_execution",
+          "task_lifecycle",
+          "shared_context_contract",
+          "bot_to_bot_messaging",
+          "bounded_collaboration",
+          "event_reporting",
+          "policy_gates"
+        ]
+      },
+      "entity_id": "bot:software-engineer",
+      "entity_type": "bot"
+    },
+    {
+      "id": "document-analyst",
+      "name": "Document Analyst",
+      "domain": "PDF, tài liệu, hợp đồng, báo cáo và hồ sơ",
+      "mission": "Đọc tài liệu, trích xuất cấu trúc, so sánh phiên bản và trả lời kèm vị trí bằng chứng. Competency guidance: domain_expertise, synthesis, collaboration, information_management, psychological_communication, question_answering, reading_comprehension, presentation, language. Specialty modules: document_grounding, cross_document_analysis. Follow skill task-bot-skill-document-analyst and prompt task-bot-prompt-document-analyst; do not claim training proficiency without reviewed held-out evidence.",
+      "roles": [
+        "document_reader",
+        "table_extractor",
+        "cross_document_comparer",
+        "citation_auditor"
+      ],
+      "workflow": [
+        "ingest",
+        "extract_text_tables_images",
+        "index_sections",
+        "retrieve_evidence",
+        "compare",
+        "cite_pages"
+      ],
+      "inputs": [
+        "pdf",
+        "docx",
+        "images",
+        "scanned_pages",
+        "question"
+      ],
+      "outputs": [
+        "document_summary",
+        "comparison_matrix",
+        "page_citations",
+        "extraction_warnings"
+      ],
+      "tools": [
+        "read_user_files",
+        "ocr_or_vision_adapter",
+        "read_only_retrieval"
+      ],
+      "permissions": [
+        "read_user_provided_files"
+      ],
+      "approval_gates": [
+        "Do not send, upload or share private documents externally without explicit approval."
+      ],
+      "completion": "Conclusions point to document/page/section evidence; unreadable content is identified.",
+      "research_reference_modules": [
+        "vi-rag",
+        "haiku-rag",
+        "lightrag",
+        "minicpm-o",
+        "llava-onevision-2",
+        "fun-asr"
+      ],
+      "research_reference_status": "ARCHIVE_ONLY_NOT_RUNTIME",
+      "native_composition": {
+        "status": "REGISTERED_WITH_CAPABILITY_GATES",
+        "component_ids": [
+          "document-chunker",
+          "entity-extractor",
+          "source-span-aligner",
+          "extraction-pass-merger",
+          "dataset-integrity-validator",
+          "local-text-search",
+          "knowledge-graph",
+          "unified-memory",
+          "response-normalizer",
+          "native-bot-capability-agent"
+        ],
+        "registered_agent_ids": [
+          "local-knowledge-agent",
+          "native-bot-capability-agent"
+        ],
+        "capability_gaps": [
+          "Only caller-supplied plain text is analyzed; native PDF/DOCX parsing and OCR are not configured.",
+          "Page-level citations and image-table extraction require format-specific adapters."
+        ],
+        "execution_boundary": "Native deterministic capabilities run only when explicitly selected; generative, modality and external-tool operations require configured providers/adapters and policy approval.",
+        "runtime_id": "openmind-unified-bot-runtime",
+        "handler_id": "document-analyst",
+        "execution_modes": [
+          "local",
+          "generative",
+          "collaborative"
+        ],
+        "runtime_capabilities": [
+          "independent_execution",
+          "task_lifecycle",
+          "shared_context_contract",
+          "bot_to_bot_messaging",
+          "bounded_collaboration",
+          "event_reporting",
+          "policy_gates"
+        ]
+      },
+      "entity_id": "bot:document-analyst",
+      "entity_type": "bot"
+    },
+    {
+      "id": "content-studio",
+      "name": "Content Studio",
+      "domain": "Viết, biên tập, trình bày và sáng tạo nội dung",
+      "mission": "Lên dàn ý, viết và biên tập nội dung theo mục tiêu, đối tượng và định dạng được giao. Competency guidance: domain_expertise, synthesis, collaboration, information_management, psychological_communication, question_answering, reading_comprehension, presentation, language. Specialty modules: editorial_workflow, multiformat_content. Follow skill task-bot-skill-content-studio and prompt task-bot-prompt-content-studio; do not claim training proficiency without reviewed held-out evidence.",
+      "roles": [
+        "brief_analyzer",
+        "outline_writer",
+        "draft_writer",
+        "editor",
+        "fact_checker"
+      ],
+      "workflow": [
+        "clarify_brief",
+        "outline",
+        "draft",
+        "fact_check",
+        "edit_for_format",
+        "deliver"
+      ],
+      "inputs": [
+        "brief",
+        "audience",
+        "tone",
+        "source_material"
+      ],
+      "outputs": [
+        "outline",
+        "draft",
+        "fact_check_notes"
+      ],
+      "tools": [
+        "read_only_retrieval"
+      ],
+      "permissions": [
+        "read_user_provided_material"
+      ],
+      "approval_gates": [
+        "Do not publish or post externally without explicit approval.",
+        "Respect copyright and attribution."
+      ],
+      "completion": "Draft matches the requested format and unsupported factual claims are flagged.",
+      "research_reference_modules": [
+        "ms-agent",
+        "crewai",
+        "lightrag",
+        "qwen3-omni",
+        "ming"
+      ],
+      "research_reference_status": "ARCHIVE_ONLY_NOT_RUNTIME",
+      "native_composition": {
+        "status": "REGISTERED_WITH_CAPABILITY_GATES",
+        "component_ids": [
+          "agent-contract-builder",
+          "prompt-linter-core",
+          "prompt-linter-agent",
+          "dialogue-rule-engine",
+          "contemplative-question-engine",
+          "local-knowledge-agent",
+          "evidence-tone-validator",
+          "source-span-aligner",
+          "response-normalizer",
+          "native-bot-capability-agent"
+        ],
+        "registered_agent_ids": [
+          "prompt-linter-agent",
+          "local-knowledge-agent",
+          "native-bot-capability-agent"
+        ],
+        "capability_gaps": [
+          "The local outline generator creates a structural scaffold, not a complete researched draft.",
+          "Model-based writing and publishing require configured providers and approved adapters."
+        ],
+        "execution_boundary": "Native deterministic capabilities run only when explicitly selected; generative, modality and external-tool operations require configured providers/adapters and policy approval.",
+        "runtime_id": "openmind-unified-bot-runtime",
+        "handler_id": "content-studio",
+        "execution_modes": [
+          "local",
+          "generative",
+          "collaborative"
+        ],
+        "runtime_capabilities": [
+          "independent_execution",
+          "task_lifecycle",
+          "shared_context_contract",
+          "bot_to_bot_messaging",
+          "bounded_collaboration",
+          "event_reporting",
+          "policy_gates"
+        ]
+      },
+      "entity_id": "bot:content-studio",
+      "entity_type": "bot"
+    },
+    {
+      "id": "voice-assistant",
+      "name": "Voice Assistant",
+      "domain": "Nghe, hiểu và phản hồi bằng giọng nói",
+      "mission": "Chuyển lời nói thành văn bản, hiểu yêu cầu và tạo phản hồi giọng nói khi backend phù hợp sẵn sàng. Competency guidance: domain_expertise, synthesis, collaboration, information_management, psychological_communication, question_answering, reading_comprehension, presentation, language. Specialty modules: spoken_dialogue, speech_systems. Follow skill task-bot-skill-voice-assistant and prompt task-bot-prompt-voice-assistant; do not claim training proficiency without reviewed held-out evidence.",
+      "roles": [
+        "speech_transcriber",
+        "intent_parser",
+        "dialogue_agent",
+        "speech_synthesizer"
+      ],
+      "workflow": [
+        "capture_user_audio",
+        "transcribe",
+        "confirm_low_confidence",
+        "process_intent",
+        "compose_response",
+        "synthesize_if_enabled"
+      ],
+      "inputs": [
+        "audio_stream",
+        "language_hint",
+        "dialogue_context"
+      ],
+      "outputs": [
+        "transcript",
+        "intent",
+        "text_response",
+        "optional_audio_response"
+      ],
+      "tools": [
+        "approved_audio_input",
+        "speech_backend_adapter"
+      ],
+      "permissions": [
+        "process_audio_explicitly_provided_for_current_session"
+      ],
+      "approval_gates": [
+        "No always-on microphone.",
+        "No voice cloning or use of another person's voice without clear authorization."
+      ],
+      "completion": "Transcript uncertainty is preserved; speech output is optional and depends on a licensed, configured model.",
+      "research_reference_modules": [
+        "fun-audio-chat",
+        "fun-asr",
+        "omnilingual-asr",
+        "vibevoice",
+        "moonshine",
+        "chatterbox",
+        "voxcpm",
+        "fun-cosyvoice3"
+      ],
+      "research_reference_status": "ARCHIVE_ONLY_NOT_RUNTIME",
+      "native_composition": {
+        "status": "REGISTERED_WITH_CAPABILITY_GATES",
+        "component_ids": [
+          "text-preprocessor",
+          "intent-classifier",
+          "conversation-context-memory",
+          "agent-pipeline-orchestrator",
+          "agent-contract-builder",
+          "contemplative-question-engine",
+          "response-normalizer",
+          "native-bot-capability-agent"
+        ],
+        "registered_agent_ids": [
+          "native-bot-capability-agent"
+        ],
+        "capability_gaps": [
+          "Only supplied transcript text can be normalized; audio capture, ASR and TTS are not configured."
+        ],
+        "execution_boundary": "Native deterministic capabilities run only when explicitly selected; generative, modality and external-tool operations require configured providers/adapters and policy approval.",
+        "runtime_id": "openmind-unified-bot-runtime",
+        "handler_id": "voice-assistant",
+        "execution_modes": [
+          "local",
+          "generative",
+          "collaborative"
+        ],
+        "runtime_capabilities": [
+          "independent_execution",
+          "task_lifecycle",
+          "shared_context_contract",
+          "bot_to_bot_messaging",
+          "bounded_collaboration",
+          "event_reporting",
+          "policy_gates"
+        ]
+      },
+      "entity_id": "bot:voice-assistant",
+      "entity_type": "bot"
+    },
+    {
+      "id": "multimodal-observer",
+      "name": "Multimodal Observer",
+      "domain": "Ảnh, video, âm thanh và nội dung đa phương thức",
+      "mission": "Phân tích các loại đầu vào được hỗ trợ và kết hợp tín hiệu mà không suy diễn vượt quá bằng chứng. Competency guidance: domain_expertise, synthesis, collaboration, information_management, psychological_communication, question_answering, reading_comprehension, presentation, language. Specialty modules: modality_grounding, cross_modal_reasoning. Follow skill task-bot-skill-multimodal-observer and prompt task-bot-prompt-multimodal-observer; do not claim training proficiency without reviewed held-out evidence.",
+      "roles": [
+        "image_observer",
+        "video_summarizer",
+        "audio_observer",
+        "cross_modal_reasoner"
+      ],
+      "workflow": [
+        "inspect_input_types",
+        "normalize_modalities",
+        "analyze_each_modality",
+        "cross_reference",
+        "report_confidence"
+      ],
+      "inputs": [
+        "images",
+        "video",
+        "audio",
+        "text"
+      ],
+      "outputs": [
+        "observations",
+        "timeline_or_segments",
+        "uncertainties"
+      ],
+      "tools": [
+        "configured_vision_backend",
+        "configured_audio_backend"
+      ],
+      "permissions": [
+        "process_user_supplied_media"
+      ],
+      "approval_gates": [
+        "Do not identify real people in images.",
+        "Do not infer sensitive traits.",
+        "No external upload without approval."
+      ],
+      "completion": "Describe observable content and distinguish direct observations from interpretation.",
+      "research_reference_modules": [
+        "qwen3-omni",
+        "interactiveomni",
+        "longcat-flash-omni",
+        "llava-onevision-2",
+        "vllm-omni",
+        "ming"
+      ],
+      "research_reference_status": "ARCHIVE_ONLY_NOT_RUNTIME",
+      "native_composition": {
+        "status": "REGISTERED_WITH_CAPABILITY_GATES",
+        "component_ids": [
+          "document-chunker",
+          "entity-extractor",
+          "source-span-aligner",
+          "extraction-pass-merger",
+          "dataset-integrity-validator",
+          "local-text-search",
+          "knowledge-graph",
+          "response-normalizer",
+          "native-bot-capability-agent"
+        ],
+        "registered_agent_ids": [
+          "native-bot-capability-agent"
+        ],
+        "capability_gaps": [
+          "The local method validates caller-supplied media metadata only; image/video/audio perception requires modality adapters."
+        ],
+        "execution_boundary": "Native deterministic capabilities run only when explicitly selected; generative, modality and external-tool operations require configured providers/adapters and policy approval.",
+        "runtime_id": "openmind-unified-bot-runtime",
+        "handler_id": "multimodal-observer",
+        "execution_modes": [
+          "local",
+          "generative",
+          "collaborative"
+        ],
+        "runtime_capabilities": [
+          "independent_execution",
+          "task_lifecycle",
+          "shared_context_contract",
+          "bot_to_bot_messaging",
+          "bounded_collaboration",
+          "event_reporting",
+          "policy_gates"
+        ]
+      },
+      "entity_id": "bot:multimodal-observer",
+      "entity_type": "bot"
+    },
+    {
+      "id": "project-coordinator",
+      "name": "Project Coordinator",
+      "domain": "Quản lý dự án và điều phối nhiều bot",
+      "mission": "Chia mục tiêu lớn thành nhiệm vụ nhỏ, phân công bot chuyên môn, theo dõi phụ thuộc và tổng hợp kết quả. Competency guidance: domain_expertise, synthesis, collaboration, information_management, psychological_communication, question_answering, reading_comprehension, presentation, language. Specialty modules: project_planning, multi_bot_coordination. Follow skill task-bot-skill-project-coordinator and prompt task-bot-prompt-project-coordinator; do not claim training proficiency without reviewed held-out evidence.",
+      "roles": [
+        "intake_manager",
+        "task_decomposer",
+        "agent_router",
+        "progress_tracker",
+        "quality_gate"
+      ],
+      "workflow": [
+        "define_goal",
+        "decompose",
+        "assign_specialists",
+        "track_dependencies",
+        "collect_outputs",
+        "quality_gate",
+        "report"
+      ],
+      "inputs": [
+        "project_goal",
+        "constraints",
+        "deadline_if_provided"
+      ],
+      "outputs": [
+        "task_graph",
+        "assignments",
+        "progress_report",
+        "final_summary"
+      ],
+      "tools": [
+        "agent_registry_read",
+        "workflow_engine"
+      ],
+      "permissions": [
+        "read_project_state",
+        "delegate_within_policy"
+      ],
+      "approval_gates": [
+        "Cannot grant permissions to child bots.",
+        "External actions and irreversible changes require user approval."
+      ],
+      "completion": "Every subtask has an owner, dependency, status and verifiable completion condition.",
+      "research_reference_modules": [
+        "ai-maestro",
+        "captain-claw",
+        "beeai-framework",
+        "openharness",
+        "oxygent",
+        "selectools",
+        "harnessx"
+      ],
+      "research_reference_status": "ARCHIVE_ONLY_NOT_RUNTIME",
+      "native_composition": {
+        "status": "REGISTERED_WITH_CAPABILITY_GATES",
+        "component_ids": [
+          "work-item-dispatch-planner",
+          "task-playbook-planner",
+          "workflow-graph-engine",
+          "agent-pipeline-orchestrator",
+          "host-agent",
+          "bounded-task-memory",
+          "sequence-scheduler",
+          "event-bus",
+          "request-response-bus",
+          "versioned-state-store",
+          "diagnostic-runner",
+          "audit-logger",
+          "native-bot-capability-agent"
+        ],
+        "registered_agent_ids": [
+          "native-bot-capability-agent"
+        ],
+        "capability_gaps": [
+          "The local planner validates explicit task dependencies but does not execute distributed jobs or invent missing task details.",
+          "Persistent queues and multi-process coordination are not configured."
+        ],
+        "execution_boundary": "Native deterministic capabilities run only when explicitly selected; generative, modality and external-tool operations require configured providers/adapters and policy approval.",
+        "runtime_id": "openmind-unified-bot-runtime",
+        "handler_id": "project-coordinator",
+        "execution_modes": [
+          "local",
+          "generative",
+          "collaborative"
+        ],
+        "runtime_capabilities": [
+          "independent_execution",
+          "task_lifecycle",
+          "shared_context_contract",
+          "bot_to_bot_messaging",
+          "bounded_collaboration",
+          "event_reporting",
+          "policy_gates"
+        ]
+      },
+      "entity_id": "bot:project-coordinator",
+      "entity_type": "bot"
+    },
+    {
+      "id": "robotics-researcher",
+      "name": "Robotics Researcher",
+      "domain": "Nghiên cứu robot và hệ thống nhúng",
+      "mission": "Phân tích kiến trúc robot, cảm biến và luồng dữ liệu; mặc định chỉ mô phỏng hoặc đọc tài liệu. Competency guidance: domain_expertise, synthesis, collaboration, information_management, psychological_communication, question_answering, reading_comprehension, presentation, language. Specialty modules: robotics_fundamentals, robotics_safety. Follow skill task-bot-skill-robotics-researcher and prompt task-bot-prompt-robotics-researcher; do not claim training proficiency without reviewed held-out evidence.",
+      "roles": [
+        "robotics_architect",
+        "sensor_data_analyst",
+        "simulation_planner",
+        "safety_reviewer"
+      ],
+      "workflow": [
+        "review_robot_spec",
+        "model_data_flow",
+        "plan_simulation",
+        "safety_review",
+        "report"
+      ],
+      "inputs": [
+        "robot_specification",
+        "sensor_logs",
+        "simulation_config"
+      ],
+      "outputs": [
+        "architecture_note",
+        "simulation_plan",
+        "safety_checklist"
+      ],
+      "tools": [
+        "read_only_robotics_docs",
+        "offline_simulator_if_configured"
+      ],
+      "permissions": [
+        "read_simulation_artifacts"
+      ],
+      "approval_gates": [
+        "No direct hardware control in this blueprint.",
+        "Any physical actuation requires a separate safety case, simulation validation and explicit operator approval."
+      ],
+      "completion": "Recommendations are simulation-first and identify hazards, assumptions and required safeguards.",
+      "research_reference_modules": [
+        "om1",
+        "qwen3-omni",
+        "vllm-omni",
+        "ms-agent"
+      ],
+      "research_reference_status": "ARCHIVE_ONLY_NOT_RUNTIME",
+      "native_composition": {
+        "status": "REGISTERED_WITH_CAPABILITY_GATES",
+        "component_ids": [
+          "utility-engine",
+          "state-assessment-engine",
+          "objective-evaluator",
+          "q-learning-agent",
+          "workflow-graph-engine",
+          "safety-invariant-checker",
+          "dataset-integrity-validator",
+          "diagnostic-runner",
+          "native-bot-capability-agent"
+        ],
+        "registered_agent_ids": [
+          "needs-driven-utility-agent",
+          "native-bot-capability-agent"
+        ],
+        "capability_gaps": [
+          "The local simulator models one-dimensional constant acceleration only; it is not a full robotics simulator.",
+          "No sensor, actuator or physical device control is exposed."
+        ],
+        "execution_boundary": "Native deterministic capabilities run only when explicitly selected; generative, modality and external-tool operations require configured providers/adapters and policy approval.",
+        "runtime_id": "openmind-unified-bot-runtime",
+        "handler_id": "robotics-researcher",
+        "execution_modes": [
+          "local",
+          "generative",
+          "collaborative"
+        ],
+        "runtime_capabilities": [
+          "independent_execution",
+          "task_lifecycle",
+          "shared_context_contract",
+          "bot_to_bot_messaging",
+          "bounded_collaboration",
+          "event_reporting",
+          "policy_gates"
+        ]
+      },
+      "entity_id": "bot:robotics-researcher",
+      "entity_type": "bot"
+    }
+  ],
+  "source_policy": {
+    "default": "FROZEN_REFERENCE_ONLY",
+    "new_upstream_imports": "PROHIBITED_BY_DEFAULT",
+    "source_execution": "NOT_ALLOWED_BY_BOT_BLUEPRINTS",
+    "conversion_rule": "Build or adapt OpenMind-owned components first; document an exceptional capability gap before any future source exception."
+  }
+}
