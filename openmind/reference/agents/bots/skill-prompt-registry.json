@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "openmind-task-bot-skill-prompt-registry",
+  "version": "1.1.0",
+  "status": "DRAFT_REVIEW_REQUIRED",
+  "sourceContract": "library/agent_systems/unified_bot_runtime/bot-competency-contract.json",
+  "pairingRule": "Each task bot has one separately stored Skill file and one separately stored Prompt file. IDs are unique and cross-linked one-to-one.",
+  "entries": [
+    {
+      "botId": "research-analyst",
+      "skillId": "task-bot-skill-research-analyst",
+      "promptId": "task-bot-prompt-research-analyst",
+      "skillPath": "skills/task-bots/research-analyst/task-bot-skill-research-analyst.md",
+      "promptPath": "prompts/task-bots/research-analyst/task-bot-prompt-research-analyst.md",
+      "scope": "task_bot",
+      "status": "draft-review-required"
+    },
+    {
+      "botId": "study-tutor",
+      "skillId": "task-bot-skill-study-tutor",
+      "promptId": "task-bot-prompt-study-tutor",
+      "skillPath": "skills/task-bots/study-tutor/task-bot-skill-study-tutor.md",
+      "promptPath": "prompts/task-bots/study-tutor/task-bot-prompt-study-tutor.md",
+      "scope": "task_bot",
+      "status": "draft-review-required"
+    },
+    {
+      "botId": "software-engineer",
+      "skillId": "task-bot-skill-software-engineer",
+      "promptId": "task-bot-prompt-software-engineer",
+      "skillPath": "skills/task-bots/software-engineer/task-bot-skill-software-engineer.md",
+      "promptPath": "prompts/task-bots/software-engineer/task-bot-prompt-software-engineer.md",
+      "scope": "task_bot",
+      "status": "draft-review-required"
+    },
+    {
+      "botId": "document-analyst",
+      "skillId": "task-bot-skill-document-analyst",
+      "promptId": "task-bot-prompt-document-analyst",
+      "skillPath": "skills/task-bots/document-analyst/task-bot-skill-document-analyst.md",
+      "promptPath": "prompts/task-bots/document-analyst/task-bot-prompt-document-analyst.md",
+      "scope": "task_bot",
+      "status": "draft-review-required"
+    },
+    {
+      "botId": "content-studio",
+      "skillId": "task-bot-skill-content-studio",
+      "promptId": "task-bot-prompt-content-studio",
+      "skillPath": "skills/task-bots/content-studio/task-bot-skill-content-studio.md",
+      "promptPath": "prompts/task-bots/content-studio/task-bot-prompt-content-studio.md",
+      "scope": "task_bot",
+      "status": "draft-review-required"
+    },
+    {
+      "botId": "voice-assistant",
+      "skillId": "task-bot-skill-voice-assistant",
+      "promptId": "task-bot-prompt-voice-assistant",
+      "skillPath": "skills/task-bots/voice-assistant/task-bot-skill-voice-assistant.md",
+      "promptPath": "prompts/task-bots/voice-assistant/task-bot-prompt-voice-assistant.md",
+      "scope": "task_bot",
+      "status": "draft-review-required"
+    },
+    {
+      "botId": "multimodal-observer",
+      "skillId": "task-bot-skill-multimodal-observer",
+      "promptId": "task-bot-prompt-multimodal-observer",
+      "skillPath": "skills/task-bots/multimodal-observer/task-bot-skill-multimodal-observer.md",
+      "promptPath": "prompts/task-bots/multimodal-observer/task-bot-prompt-multimodal-observer.md",
+      "scope": "task_bot",
+      "status": "draft-review-required"
+    },
+    {
+      "botId": "project-coordinator",
+      "skillId": "task-bot-skill-project-coordinator",
+      "promptId": "task-bot-prompt-project-coordinator",
+      "skillPath": "skills/task-bots/project-coordinator/task-bot-skill-project-coordinator.md",
+      "promptPath": "prompts/task-bots/project-coordinator/task-bot-prompt-project-coordinator.md",
+      "scope": "task_bot",
+      "status": "draft-review-required"
+    },
+    {
+      "botId": "robotics-researcher",
+      "skillId": "task-bot-skill-robotics-researcher",
+      "promptId": "task-bot-prompt-robotics-researcher",
+      "skillPath": "skills/task-bots/robotics-researcher/task-bot-skill-robotics-researcher.md",
+      "promptPath": "prompts/task-bots/robotics-researcher/task-bot-prompt-robotics-researcher.md",
+      "scope": "task_bot",
+      "status": "draft-review-required"
+    }
+  ]
+}
