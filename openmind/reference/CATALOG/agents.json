@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "registry": "CoreAI Agent Registry",
+  "registry_entrypoint": "library/agent_systems/registry.js",
+  "registry_contract": "Agents expose agentInfo.key, capabilities, canRead, canDelegate and intentPatterns. This is compatible in shape with the source registry convention while remaining independent of the source application runtime.",
+  "agents": [
+    {
+      "id": "game-content-qa-agent",
+      "key": "game-content-qa",
+      "name": "Game Content QA Agent",
+      "module": "library/agent_systems/game_content_qa_agent/index.js",
+      "status": "LOCAL_ONLY_DETERMINISTIC_QA",
+      "category": "specialized-ai",
+      "intents": [
+        "validate-game-content",
+        "validate-plant-content",
+        "validate-zombie-content",
+        "validate-level-content",
+        "list-game-content-contracts"
+      ],
+      "safety_mode": "READ_ONLY_NO_MODEL_OR_FILE_WRITES",
+      "source_repository": "thandanh83-sys/Plants-vs.-Zombies",
+      "component_manifest": "library/agent_systems/game_content_qa_agent/component.json",
+      "runtime": "JavaScript/ESM; validates caller-provided JSON and reference collections; no model inference",
+      "entity_id": "agent:game-content-qa",
+      "entity_type": "agent"
+    },
+    {
+      "id": "local-knowledge-agent",
+      "key": "local-knowledge",
+      "name": "Local Knowledge Retrieval Agent",
+      "module": "library/agent_systems/local_knowledge_agent/index.js",
+      "status": "LOCAL_ONLY_DETERMINISTIC_RETRIEVAL",
+      "category": "agent_systems",
+      "intents": [
+        "search-local-knowledge",
+        "find-related-entities",
+        "compare-record-metadata"
+      ],
+      "safety_mode": "READ_ONLY_CALLER_DATA_NO_MODEL_NO_FILE_WRITES",
+      "source_repository": "thandanh83-sys/van_hien",
+      "component_manifest": "library/agent_systems/local_knowledge_agent/component.json",
+      "runtime": "JavaScript/ESM; caller-provided local records and relationship edges; deterministic field retrieval and metadata comparison; no model inference.",
+      "entity_id": "agent:local-knowledge",
+      "entity_type": "agent"
+    },
+    {
+      "id": "native-bot-capability-agent",
+      "key": "native-bot-capabilities",
+      "name": "OpenMind Native Bot Capability Agent",
+      "module": "library/agent_systems/native_bot_capability_agent/index.js",
+      "status": "LOCAL_ONLY_DETERMINISTIC_CAPABILITIES",
+      "category": "specialized-ai",
+      "intents": [
+        "structure-research-sources",
+        "solve-arithmetic-expression",
+        "check-numeric-answer",
+        "review-code-snippet",
+        "analyze-text-document",
+        "compare-text-documents",
+        "build-content-outline",
+        "normalize-transcript",
+        "validate-modality-envelope",
+        "validate-project-task-graph",
+        "simulate-constant-acceleration"
+      ],
+      "safety_mode": "READ_ONLY_NO_MODEL_NETWORK_OR_FILE_WRITES",
+      "component_manifest": "library/agent_systems/native_bot_capability_agent/component.json",
+      "runtime": "JavaScript/ESM; bounded arithmetic, static review, text processing, task graph validation and offline kinematics",
+      "entity_id": "agent:native-bot-capabilities",
+      "entity_type": "agent"
+    },
+    {
+      "id": "needs-driven-utility-agent",
+      "key": "needs-driven-utility",
+      "name": "Needs-Driven Utility Agent",
+      "module": "library/agent_systems/needs_driven_utility_agent/index.js",
+      "status": "LOCAL_ONLY_NEEDS_REVIEW",
+      "category": "reasoning-and-decision",
+      "intents": [
+        "rank-needs",
+        "decide-next-action",
+        "advance-agent-state",
+        "apply-interaction",
+        "cap-offline-time",
+        "assess-state"
+      ],
+      "safety_mode": "NO_EXTERNAL_SIDE_EFFECTS",
+      "source_repository": "thandanh83-sys/Dungeon",
+      "component_manifest": "library/agent_systems/needs_driven_utility_agent/component.json",
+      "runtime": "JavaScript/ESM; deterministic local utility scoring; caller-provided state/config",
+      "entity_id": "agent:needs-driven-utility",
+      "entity_type": "agent"
+    },
+    {
+      "id": "network-policy-agent",
+      "key": "network-policy",
+      "name": "Network Policy Agent",
+      "module": "library/agent_systems/network_policy_agent/index.js",
+      "status": "NEEDS_ADAPTATION",
+      "category": "network-security-and-privacy",
+      "profile_ids": [
+        "vietnam-protection-suite"
+      ],
+      "intents": [
+        "inspect-network-profile",
+        "explain-network-rule"
+      ],
+      "safety_mode": "READ_ONLY",
+      "ai_handoff": "Returns a structured report for an LLM/orchestrator to explain; does not invoke an LLM itself.",
+      "component_manifest": "library/agent_systems/network_policy_agent/component.json",
+      "entity_id": "agent:network-policy",
+      "entity_type": "agent"
+    },
+    {
+      "id": "prompt-linter-agent",
+      "key": "prompt-linter",
+      "name": "Prompt Linter Agent",
+      "module": "library/prompt_engineering/prompt_linter/agent/index.js",
+      "status": "LOCAL_ONLY_PROVIDER_INDEPENDENT",
+      "category": "prompt-engineering",
+      "intents": [
+        "classify-prompt",
+        "prepare-prompt-evaluation",
+        "finalize-prompt-evaluation",
+        "list-prompt-error-rules"
+      ],
+      "safety_mode": "LOCAL_ONLY_NO_EXTERNAL_SIDE_EFFECTS",
+      "source_repository": "thandanh83-sys/Prompt",
+      "component_manifest": "library/prompt_engineering/prompt_linter/agent/component.json",
+      "runtime": "JavaScript agent facade + local Python bridge; deterministic classification, contract preparation, report validation and scoring",
+      "entity_id": "agent:prompt-linter",
+      "entity_type": "agent"
+    }
+  ],
+  "notes": [
+    "CoreAI-native agents are discovered from component.json manifests and registered automatically.",
+    "NeedsDrivenUtilityAgent is a generic local utility agent; LocalAgentRuntime coordinates its state and lifecycle.",
+    "NetworkPolicyAgent is read-only and only produces static configuration findings.",
+    "Provider-specific source agents remain reference-only until rewritten as CoreAI-native components without external model APIs.",
+    "Refresh catalog snapshots with npm --prefix library run catalog:build.",
+    "NeedsDrivenUtilityAgent optionally exposes deterministic state assessment when stateAssessment configuration is supplied.",
+    "PromptLinterAgent does not generate model-based reports; it prepares the evaluation contract and validates/scorers reports supplied by a CoreAI-native reasoning system.",
+    "GameContentQAAgent is deterministic schema QA, not a generative agent; role catalog entries are metadata-only profiles.",
+    "van_hien has 11 source specialist modules; most are retrieval, heuristics, templates, random selection or mock behavior, not autonomous model-inference agents. CoreAI integrates only LocalKnowledgeAgent as deterministic read-only retrieval."
+  ],
+  "discovery": "Recursive manifest discovery under library/. Only components with enabled:true are loaded; CATALOG/index.json and CATALOG/discovered-agents.json are the runtime discovery records."
+}
