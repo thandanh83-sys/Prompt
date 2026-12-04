@@ -11,6 +11,7 @@ from validator import (
 def _valid_report(prompt, main, tech=None):
     criteria = {**main, **(tech or {})}
     return {
+        "identified_domain": "Lĩnh vực tổng quát",
         "scores": {key: 8 for key in criteria},
         "errors": [],
         "rewrite": {section: "Nội dung mẫu" for section in rules_v38.REQUIRED_REWRITE_SECTIONS},
