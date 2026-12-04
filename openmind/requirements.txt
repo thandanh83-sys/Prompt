@@ -1,0 +1,2 @@
+# Install into the same virtual environment as the Prompt API.
+torch>=2.4
