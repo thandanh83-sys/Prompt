@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "id": "openmind-ai-resource-map-v1",
+  "version": "1.3.0",
+  "status": "DISCOVERY_INDEX_ONLY",
+  "purpose": "Single navigation manifest for AI resources. It points to authoritative registries and independent implementation files; it does not duplicate runtime definitions or auto-load components.",
+  "authoritative_registries": {
+    "agents": "CATALOG/agents.json",
+    "bots": "agents/bots/registry.json",
+    "skill_prompt_pairs": "library/agent_systems/registered_agent_competency_training/skill-prompt-registry.json",
+    "components": "CATALOG/index.json",
+    "dependencies": "CATALOG/dependencies.json",
+    "task_bot_skill_prompt_pairs": "agents/bots/skill-prompt-registry.json",
+    "non_generative_competency_training": "library/ai_systems/index.js#NonGenerativeAICompetencyTrainingSystem"
+  },
+  "groups": {
+    "agents": {
+      "root": "agents/",
+      "registry": "agents/registry.json",
+      "authoritative_manifest": "CATALOG/agents.json",
+      "runtime_registry": "library/agent_systems/registry.js",
+      "implementation_root": "library/agent_systems/",
+      "note": "Agent source implementations remain in existing component directories under library/agent_systems for import and manifest compatibility. agents/ is the discovery surface during staged migration.",
+      "competency_pair_lifecycle": {
+        "registry": "library/agent_systems/registered_agent_competency_training/skill-prompt-registry.json",
+        "runtime_api": "library/agent_systems/registry.js#AgentRegistry.getAgentRuntimeBundle",
+        "status": "DRAFT_REVIEW_REQUIRED",
+        "note": "The AgentRegistry exposes draft authoring bundles separately from getAgentRuntimeBundle(). The runtime bundle fails closed until the registry and each Skill/Prompt frontmatter are approved; this is guidance loading, not model-weight training.",
+        "runtime_loader": "library/agent_systems/registered_agent_competency_training/index.js#AgentCompetencyTrainingSystem.getApprovedRuntimeBundle",
+        "dispatch_payload": "library/agent_systems/registry.js#AgentRegistry.dispatch -> payload.competencyTraining.skillPromptBundle",
+        "activation_gate": {
+          "registry_status": [
+            "APPROVED",
+            "ACTIVE",
+            "PUBLISHED"
+          ],
+          "entry_status": [
+            "APPROVED",
+            "ACTIVE",
+            "PUBLISHED"
+          ],
+          "frontmatter_checks": [
+            "id",
+            "kind",
+            "scope",
+            "agent_keys",
+            "competency_id",
+            "module_id when specialty",
+            "Skill.prompt_id and Prompt.skill_id cross-reference"
+          ],
+          "current_registry_status": "DRAFT_REVIEW_REQUIRED",
+          "behavior": "Draft pairs remain discoverable but are not read into runtime. Approved pairs with matching registry and frontmatter are attached to the Agent handler payload as subordinate guidance; they do not grant tools, permissions or execution authority."
+        }
+      }
+    },
+    "bots": {
+      "root": "agents/bots/",
+      "registry": "agents/bots/registry.json",
+      "runtime": "library/agent_systems/unified_bot_runtime/index.js",
+      "skills_root": "skills/task-bots/",
+      "count": 9,
+      "lifecycle": "REFERENCE_ONLY_NO_RUNTIME_EXECUTION",
+      "prompts_root": "prompts/task-bots/",
+      "skill_prompt_loader": "reference-only-not-loaded-into-runtime",
+      "skill_prompt_activation_gate": {
+        "registry_and_entry_status": [
+          "APPROVED",
+          "ACTIVE",
+          "PUBLISHED"
+        ],
+        "frontmatter_checks": [
+          "id",
+          "kind",
+          "bot_id",
+          "skill_id/prompt_id cross-reference"
+        ],
+        "current_registry_status": "DRAFT_REVIEW_REQUIRED",
+        "behavior": "Task-bot Skill/Prompt pairs remain research and evaluation references only. They are not loaded into a task-bot runtime and do not create separate assistants, sessions or model calls."
+      },
+      "runtime_status": "FROZEN_REFERENCE_ONLY",
+      "note": "Nine task-bot profiles, Skill and Prompt files are retained as reference/evaluation material. UnifiedBotRuntime is disabled and rejects construction with SINGLE_INTELLIGENCE_ONLY; no task-bot sessions, model clients or per-bot prompts are active."
+    },
+    "skills": {
+      "root": "skills/",
+      "agent_competencies": "skills/agent-competencies/",
+      "bot_competencies": "skills/task-bots/",
+      "paired_registry": "library/agent_systems/registered_agent_competency_training/skill-prompt-registry.json",
+      "storage_rule": "One Skill per file with a globally unique Skill ID.",
+      "task_bot_skills": "skills/task-bots/",
+      "task_bot_registry": "agents/bots/skill-prompt-registry.json"
+    },
+    "prompts": {
+      "root": "prompts/",
+      "agent_competencies": "prompts/agent-competencies/",
+      "paired_registry": "library/agent_systems/registered_agent_competency_training/skill-prompt-registry.json",
+      "storage_rule": "One Prompt per file with a globally unique Prompt ID; one-to-one pairing is declared in the paired registry.",
+      "task_bot_prompts": "prompts/task-bots/",
+      "task_bot_registry": "agents/bots/skill-prompt-registry.json",
+      "bot_competencies": "prompts/task-bots/",
+      "task_bot_pairing_rule": "One independent Prompt file per Skill, linked by unique IDs."
+    },
+    "shared_experts": {
+      "root": "experts/",
+      "registry": "experts/registry.json",
+      "runtime_registry": "library/expert_systems/index.js",
+      "implementations_root": "library/expert_systems/",
+      "shared_foundations": {
+        "capabilities": "library/capabilities/index.js",
+        "knowledge_specialists": "library/knowledge_systems/vietnamese_literature/specialists.js",
+        "specialist_ai": "library/specialized_ai/",
+        "non_generative_ai": "library/ai_systems/index.js"
+      },
+      "note": "Expert definitions are shared domain handlers, not copies of Agents. Only implemented and dependency-ready experts should be registered.",
+      "entity_boundary": "A domain Expert is a shared executable handler, not a copied Agent role or a shared capability primitive."
+    },
+    "generative_ai": {
+      "runtime": "library/agent_systems/generative_runtime/index.js",
+      "provider_router": "library/data_and_model_adapters/model_provider_router/index.js",
+      "foundation_models": "library/foundation_models/",
+      "note": "Provider/model readiness depends on host configuration and model availability.",
+      "model_boundary": {
+        "model_implementation": "library/foundation_models/",
+        "provider_router": "library/data_and_model_adapters/model_provider_router/index.js",
+        "adapter_roots": [
+          "library/adapters/",
+          "library/data_and_model_adapters/"
+        ],
+        "readiness_rule": "Provider endpoint, credentials, network availability and model weights must be verified by the host; catalog presence alone is not readiness."
+      }
+    },
+    "knowledge_and_memory": {
+      "knowledge": "library/knowledge_systems/",
+      "memory": "library/memory_systems/",
+      "retrieval_agent": "library/agent_systems/local_knowledge_agent/"
+    },
+    "governance_and_execution": {
+      "governance": "library/governance/",
+      "host_agent": "library/agent_systems/host_agent/",
+      "request_validation": "library/validation_and_safety/platform_request_validator/"
+    },
+    "non_generative_training": {
+      "runtime": "library/ai_systems/index.js",
+      "core_service_id": "openmind.nonGenerativeAICompetencyTraining",
+      "registry": "library/ai_systems/index.js#NonGenerativeAIRegistry",
+      "scope": {
+        "registered_agents": 6,
+        "task_bots": 9,
+        "non_generative_ai_modules": 9,
+        "domain_expert_networks": 1,
+        "total_targets": 25
+      },
+      "competencies": [
+        "domain_expertise",
+        "synthesis",
+        "collaboration",
+        "information_management",
+        "psychological_communication",
+        "question_answering",
+        "reading_comprehension",
+        "presentation",
+        "language",
+        "evidence_calibration"
+      ],
+      "exclusions": [
+        "openmind-primary",
+        "generative-runtime",
+        "foundation-models",
+        "model-provider-router",
+        "provider-adapters",
+        "generative-teacher-pipeline"
+      ],
+      "status": "CURRICULUM_AND_EXECUTION_RUNNER_READY_REAL_DATA_RUNS_AND_HUMAN_REVIEW_PENDING",
+      "note": "The execution runner now calls real local fit/update APIs and performs held-out evaluation for the nine registered algorithmic modules. Agent/Bot/Expert behavior checkpoints remain separate. The runner requires caller-approved, provenance-recorded data and does not persist artifacts or promote candidates. Generative AI weights remain excluded.",
+      "execution_runtime": "library/ai_systems/training-execution.js#NonGenerativeTrainingExecutionSystem"
+    }
+  },
+  "organization_rules": [
+    "Keep ai/registry.json as an index only; never place implementation code or every prompt body in it.",
+    "Keep each Agent, Bot Skill, Agent Skill, Prompt and domain Expert in an independent file or component folder.",
+    "Shared experts and capabilities are registered once and referenced by Agents; do not copy shared implementations into each Agent.",
+    "Keep authoritative runtime manifests separate from navigation maps and generated catalogs.",
+    "Do not move existing library implementation paths until imports, component manifests, tests and deployment references have compatibility coverage.",
+    "Mark blueprints, drafts, reference snapshots and production-ready implementations with distinct lifecycle states.",
+    "Keep task-bot Skills and Prompts in separate files under skills/task-bots/<bot-id>/ and prompts/task-bots/<bot-id>/; pair them through agents/bots/skill-prompt-registry.json.",
+    "Use REPOSITORY_STRUCTURE.md as the human-readable directory ownership map; keep this registry machine-readable and navigation-only.",
+    "Keep domain Experts separate from shared deterministic capabilities, specialized AI algorithms, non-generative AI systems, generative models and provider/host adapters; each has its own registry or implementation contract."
+  ],
+  "repository_structure": "REPOSITORY_STRUCTURE.md",
+  "taxonomy": {
+    "agent": {
+      "identity": "agent:<agent-key>",
+      "meaning": "Executable specialist registered through AgentRegistry with declared capabilities and component contract."
+    },
+    "task_bot": {
+      "identity": "bot:<bot-id>",
+      "meaning": "Task-oriented role/profile orchestrated by UnifiedBotRuntime; not an Agent manifest or an independent model."
+    },
+    "skill": {
+      "meaning": "Versioned competency/role guidance with a unique Skill ID; no permissions or execution authority."
+    },
+    "prompt": {
+      "meaning": "Independent prompt resource paired to a Skill by stable IDs; content remains draft until the lifecycle gate passes."
+    },
+    "domain_expert": {
+      "meaning": "Reusable domain handler registered once by ExpertRegistry; shared by Agents/Bots through a narrow domain contract."
+    },
+    "shared_capability": {
+      "meaning": "Reusable callable function in library/capabilities; a primitive exposed to multiple agents/experts, not a separate expert identity."
+    },
+    "specialized_ai": {
+      "meaning": "Domain-limited algorithms, validators or analyzers under library/specialized_ai; not a generative model."
+    },
+    "non_generative_ai": {
+      "meaning": "Classical ML/rule-based AI registered by library/ai_systems; explicitly non-generative."
+    },
+    "generative_model": {
+      "meaning": "Model architecture/weights under library/foundation_models and model catalogs; distinct from provider selection and host adapters."
+    },
+    "provider_router": {
+      "meaning": "ModelProviderRouter selects an already configured provider/model; the router is not itself a model."
+    },
+    "adapter": {
+      "meaning": "Host/provider/platform/multimodal integration boundary. An adapter exposes an external capability but is not the underlying model or expert."
+    }
+  },
+  "runtime_activation_policy": [
+    "A stable ID identifies a resource; it never grants execution permission.",
+    "Agents, Bots, Skills, Prompts, Experts, capabilities, AI systems, generative models and adapters use distinct namespaces and contracts.",
+    "Skill/Prompt activation requires an approved registry and pair, validated paths and matching frontmatter. Draft resources are not injected.",
+    "Specialists and bots return bounded proposals; only governed runtime/host boundaries can authorize side effects.",
+    "Do not infer direct source imports from composability edges or component manifest dependencies."
+  ]
+}
