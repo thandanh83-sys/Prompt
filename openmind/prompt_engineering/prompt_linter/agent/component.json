@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "prompt-linter-agent",
+  "type": "agent",
+  "name": "Prompt Linter Agent",
+  "version": "1.0.0",
+  "category": "prompt_engineering",
+  "description": "A CoreAI-native agent facade over the local Prompt Linter. It classifies prompts, prepares evaluation contracts, validates supplied reports, and calculates scores without calling model providers.",
+  "enabled": true,
+  "entrypoint": "index.js",
+  "export": "PromptLinterAgent",
+  "agent_key": "prompt-linter",
+  "runtime": "javascript-esm-with-local-python-bridge",
+  "capabilities": [
+    "classify-prompt",
+    "prepare-prompt-evaluation",
+    "finalize-prompt-evaluation",
+    "list-prompt-error-rules"
+  ],
+  "keywords": ["prompt linter", "prompt classifier", "prompt evaluation", "rubric", "error taxonomy", "weighted scoring"],
+  "dependencies": ["python-runtime-adapter", "python-standard-library"],
+  "tags": ["local-only", "provider-independent", "no-network", "deterministic-validation"],
+  "source_repository": "https://github.com/thandanh83-sys/Prompt",
+  "source_commit": "b7d73c10b95bd5359ace43fb0f4505da8e114cc5"
+}
