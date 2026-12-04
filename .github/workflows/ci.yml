@@ -1,0 +1,26 @@
+name: Prompt and OpenMind checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile application and imported OpenMind source
+        run: python -m compileall -q main.py rules_v38.py error_rules.py validator.py openmind
+      - name: Run prompt and OpenMind runtime tests
+        run: python -m pytest -q
