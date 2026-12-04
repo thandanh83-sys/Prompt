@@ -48,3 +48,8 @@ The OpenMind Prompt Linter is imported under `openmind/prompt_engineering/prompt
 Registry entries preserve their upstream lifecycle status. Draft/reference-only bots and Skill/Prompt pairs are not activated automatically. The native model itself is experimental, byte-tokenized and untrained until a valid checkpoint is produced. No claim of production-level language quality is made.
 
 See `reference/` for upstream registries, prompts, skills, architecture and proxy-policy snapshots.
+
+
+## Current blocking model limitation
+
+OM-0's current training CLI default context is 128 tokens, while Prompt's full rubric and system instructions are substantially longer. The current local bridge is therefore an integration scaffold, not a validated end-to-end evaluator. Before real evaluation, increase and test the context window, improve the tokenizer for Vietnamese/English, instruction-tune on approved data, and pass held-out JSON-contract evaluation.
