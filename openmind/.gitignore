@@ -1,0 +1,6 @@
+artifacts/
+__pycache__/
+*.py[cod]
+*.pt
+*.pth
+*.safetensors
