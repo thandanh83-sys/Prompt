@@ -10,7 +10,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
-from groq import Groq, RateLimitError
 from supabase import create_client, Client
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
@@ -23,7 +22,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("prompt-evaluator")
 
 MAX_PROMPT_LENGTH = 5000
-RATE_LIMIT = "5/minute" # [BẢO VỆ API GROQ] Giới hạn 5 lần/phút để tránh bị khóa 429
+RATE_LIMIT = "5/minute" # Giới hạn chống lạm dụng endpoint đánh giá
 
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 ADMIN_SECRET_TOKEN = os.environ.get("ADMIN_SECRET_TOKEN")
@@ -91,7 +90,7 @@ class PromptRequest(BaseModel):
 class AdminLoginRequest(BaseModel):
     password: str
 
-client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
+
 
 supabase_url = os.environ.get("SUPABASE_URL", "")
 supabase_key = os.environ.get("SUPABASE_KEY", "")
@@ -143,8 +142,10 @@ def call_llm(system_prompt: str, user_prompt: str) -> str:
             logger.error("OpenMind local inference failed: %s", exc)
             raise HTTPException(status_code=503, detail=f"OpenMind OM-0 chưa sẵn sàng: {exc}") from exc
 
-    if client is None:
+    if not GROQ_API_KEY:
         raise HTTPException(status_code=503, detail="Groq backend chưa được cấu hình.")
+    from groq import Groq, RateLimitError
+    groq_client = Groq(api_key=GROQ_API_KEY)
 
     # Danh sách model đang được Groq hỗ trợ
     models_to_try = [
@@ -156,7 +157,7 @@ def call_llm(system_prompt: str, user_prompt: str) -> str:
     for model_name in models_to_try:
         try:
             logger.info(f"Đang thử gọi model: {model_name}")
-            resp = client.chat.completions.create(
+            resp = groq_client.chat.completions.create(
                 model=model_name,
                 messages=messages,
                 response_format={"type": "json_object"},
