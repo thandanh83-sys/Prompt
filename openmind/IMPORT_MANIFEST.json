@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "source_repository": "https://github.com/thandanh83-sys/OpenMind",
+  "source_commit": "35c85d2f2cdd1280a471e1e8b97f92568ee66521",
+  "destination_repository": "https://github.com/thandanh83-sys/Prompt",
+  "destination_branch": "main",
+  "migration_scope": [
+    "first-party OM-0 model, tokenizer, training, evaluation and worker",
+    "local-only Python inference adapter",
+    "native OpenMind Prompt Linter reference implementation",
+    "agent, bot, expert and AI registries",
+    "prompt-linter specialist guidance",
+    "nine task-bot Skill/Prompt pairs",
+    "shared prompt-authoring competencies",
+    "proxy policy and architecture references"
+  ],
+  "policy": {
+    "model_weights": "not copied; checkpoints are excluded from Git",
+    "external_provider_fallback": "disabled; local backend fails closed",
+    "registry_lifecycle": "upstream draft/reference statuses are preserved",
+    "prompt_evaluation_contract": "Prompt's existing rules_v38.py and validator.py remain authoritative",
+    "third_party_frameworks": "not copied as executable dependencies"
+  }
+}
