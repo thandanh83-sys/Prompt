@@ -32,8 +32,12 @@ GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
 ADMIN_ALLOWED_IPS = os.environ.get("ADMIN_ALLOWED_IPS", "").split(",")
 ADMIN_ALLOWED_IPS = [ip.strip() for ip in ADMIN_ALLOWED_IPS if ip.strip()]
 
-if not ADMIN_PASSWORD or not ADMIN_SECRET_TOKEN or not GROQ_API_KEY:
-    raise RuntimeError("LỖI BẢO MẬT: Thiếu biến môi trường bắt buộc trên Render.")
+AI_BACKEND = os.environ.get("AI_BACKEND", "openmind").strip().lower()
+LOCAL_BACKENDS = {"openmind", "local", "om0"}
+if AI_BACKEND not in LOCAL_BACKENDS | {"groq"}:
+    raise RuntimeError("AI_BACKEND không hợp lệ. Chọn openmind hoặc groq.")
+if not ADMIN_PASSWORD or not ADMIN_SECRET_TOKEN or (AI_BACKEND == "groq" and not GROQ_API_KEY):
+    raise RuntimeError("LỖI CẤU HÌNH: Thiếu ADMIN_PASSWORD/ADMIN_SECRET_TOKEN hoặc GROQ_API_KEY khi AI_BACKEND=groq.")
 
 api_key_header = APIKeyHeader(name="X-Admin-Token", auto_error=False)
 
@@ -87,7 +91,7 @@ class PromptRequest(BaseModel):
 class AdminLoginRequest(BaseModel):
     password: str
 
-client = Groq(api_key=GROQ_API_KEY)
+client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
 supabase_url = os.environ.get("SUPABASE_URL", "")
 supabase_key = os.environ.get("SUPABASE_KEY", "")
@@ -128,6 +132,19 @@ def call_llm(system_prompt: str, user_prompt: str) -> str:
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": f"Đánh giá giá trị prompt_can_cham trong JSON sau:\n{user_payload}"},
     ]
+
+    # OpenMind OM-0 is the default first-party local backend. Fail closed:
+    # never send prompt data to a hosted provider if local inference is unavailable.
+    if AI_BACKEND in LOCAL_BACKENDS:
+        try:
+            from openmind.local_runtime import runtime
+            return runtime.generate(messages, max_new_tokens=3000, temperature=0.1)
+        except Exception as exc:
+            logger.error("OpenMind local inference failed: %s", exc)
+            raise HTTPException(status_code=503, detail=f"OpenMind OM-0 chưa sẵn sàng: {exc}") from exc
+
+    if client is None:
+        raise HTTPException(status_code=503, detail="Groq backend chưa được cấu hình.")
 
     # Danh sách model đang được Groq hỗ trợ
     models_to_try = [
@@ -174,7 +191,20 @@ def bg_save_history(payload: dict):
 def read_root(): return {"status": "Backend đang chạy ổn định!"}
 
 @app.get("/health")
-def health_check(): return {"status": "ok"}
+def health_check():
+    if AI_BACKEND in LOCAL_BACKENDS:
+        from openmind.local_runtime import runtime
+        state = runtime.status()
+        return {
+            "status": "ok",
+            "ai_backend": "openmind-om0",
+            "model": "openmind-om0",
+            "display_name": "Mộc",
+            "worker_source_present": state["worker_source_present"],
+            "checkpoint_present": state["checkpoint_present"],
+            "ready": state["ready"],
+        }
+    return {"status": "ok", "ai_backend": "groq"}
 
 @app.get("/check_admin_ip")
 def check_admin_ip(client_ip: str = Depends(verify_admin_ip)):
